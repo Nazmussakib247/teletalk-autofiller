@@ -43,8 +43,10 @@
     #status:empty { display: none; }
     #status.ok { border: 2px solid #1a7f37; }
     #status.bad { border: 2px solid #c9661b; }
-    #count { font-weight: 700; }
+    #count { margin: 24px 0; text-align: center; line-height: 1.2; }
     #count:empty { display: none; }
+    #count strong { display: block; font-size: 52px; color: #1a7f37; }
+    #count span { font-size: 20px; font-weight: 700; }
     ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
     ol li {
       position: relative;
@@ -140,7 +142,7 @@
 
   function showTotal() {
     if (total === null) return;
-    document.getElementById("count").textContent = `মোট ডাউনলোড: ${total.toLocaleString("bn-BD")}`;
+    document.getElementById("count").innerHTML = `<strong>${total.toLocaleString("bn-BD")}</strong><span>মোট ডাউনলোড</span>`;
   }
 
   async function loadTotal() {
