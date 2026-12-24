@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TeletalkAutoFiller ডাউনলোড</title>
+  <meta name="description" content="টেলিটকের চাকরির আবেদন ফর্ম এক ক্লিকে পূরণ করার Chrome এক্সটেনশন" />
+  <link rel="icon" href="icon48.png" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eef3ea;
+      color: #13241a;
+      font-family: "Nirmala UI", "Noto Sans Bengali", "Hind Siliguri", "Segoe UI", sans-serif;
+      font-size: 18px;
+      line-height: 1.65;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 20px 60px; }
+    header { display: flex; align-items: center; gap: 16px; }
+    header img { width: 64px; height: 64px; }
+    h1 { font-size: 30px; line-height: 1.2; margin: 0; }
+    h2 { font-size: 24px; margin: 44px 0 12px; }
+    p { margin: 14px 0; }
+    #download {
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+      padding: 20px;
+      border: 0;
+      border-radius: 10px;
+      background: #1a7f37;
+      color: #fff;
+      font: inherit;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #download:hover { background: #14652b; }
+    #download:disabled { background: #7d9684; cursor: default; }
+    button:focus-visible { outline: 3px solid #0e3420; outline-offset: 3px; }
+    #status { padding: 14px 18px; border-radius: 8px; background: #fff; border: 1px solid #b9cbb8; }
+    #status:empty { display: none; }
+    #status.ok { border: 2px solid #1a7f37; }
+    #status.bad { border: 2px solid #c9661b; }
+    ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+    ol li {
+      position: relative;
+      counter-increment: step;
+      padding: 14px 0 14px 54px;
+      border-bottom: 1px solid #cddac9;
+    }
+    ol li::before {
+      content: counter(step, bengali);
+      position: absolute;
+      left: 0;
+      top: 13px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #0e3420;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      line-height: 36px;
+    }
+    code { background: #fff; border: 1px solid #b9cbb8; border-radius: 5px; padding: 2px 8px; font-size: 16px; }
+    .copy { font: inherit; font-size: 15px; padding: 2px 14px; border: 1px solid #1a7f37; border-radius: 5px; background: #fff; color: #14652b; cursor: pointer; }
+    .chip { display: inline-block; border: 1px solid #9fb39f; border-radius: 16px; background: #fff; padding: 0 14px; font-size: 16px; font-weight: 600; }
+    .toggle { display: inline-block; width: 34px; height: 18px; border-radius: 9px; background: #1a73e8; vertical-align: -3px; position: relative; margin-left: 6px; }
+    .toggle::after { content: ""; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+    footer { margin-top: 44px; font-size: 16px; color: #46594c; }
+    a { color: #14652b; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon128.png" alt="" />
+    <h1>TeletalkAutoFiller</h1>
+  </header>
+  <p>নিজের তথ্য একবার সেভ করুন। এরপর টেলিটকের চাকরির আবেদন ফর্ম এক ক্লিকে পূরণ করুন।</p>
+
+  <button id="download" type="button">ডাউনলোড করুন</button>
+  <p id="status" role="status"></p>
+
+  <h2>ডাউনলোড</h2>
+  <ol>
+    <li>উপরের সবুজ বোতামে চাপুন। ফোল্ডার বাছার একটি জানালা খুলবে।</li>
+    <li>সেখানে <span class="chip">New folder</span> চেপে একটি নতুন ফোল্ডার বানান, নাম দিন TeletalkAutoFiller। সেটি খুলে <span class="chip">Select Folder</span> চাপুন।</li>
+    <li>Chrome অনুমতি চাইলে <span class="chip">Edit files</span> বা <span class="chip">Allow</span> চাপুন। ফাইলগুলো সেই ফোল্ডারে চলে যাবে।</li>
+  </ol>
+
+  <h2>Chrome-এ চালু করা</h2>
+  <ol>
+    <li>নতুন ট্যাবে এই ঠিকানা লিখে Enter চাপুন: <code>chrome://extensions</code> <button class="copy" id="copy" type="button">কপি</button></li>
+    <li>ডান পাশের উপরে <span class="chip">Developer mode <span class="toggle"></span></span> চালু করুন।</li>
+    <li>বাম পাশে <span class="chip">Load unpacked</span> চাপুন।</li>
+    <li>একটু আগে বানানো ফোল্ডারটি বেছে <span class="chip">Select Folder</span> চাপুন। কাজ শেষ।</li>
+    <li>Chrome-এর উপরের পাজল চিহ্নে চাপ দিয়ে TeletalkAutoFiller পিন করে রাখুন, তাহলে সহজে পাবেন।</li>
+  </ol>
+  <p><strong>ফোল্ডারটি মুছবেন না বা সরাবেন না।</strong> মুছলে এক্সটেনশন আর চলবে না।</p>
+
+  <h2>ব্যবহার</h2>
+  <ol>
+    <li>এক্সটেনশনের আইকনে চাপ দিয়ে নিজের তথ্য লিখুন, তারপর <span class="chip">Save Profile</span> চাপুন।</li>
+    <li>টেলিটকের আবেদন ফর্ম খুলুন এবং পেজ পুরো লোড হতে দিন।</li>
+    <li>আবার আইকনে চাপ দিয়ে <span class="chip">Fill Current Form</span> চাপুন।</li>
+    <li>প্রতিটি ঘর মিলিয়ে দেখুন। ক্যাপচা ও সাবমিট আপনি নিজে করবেন।</li>
+  </ol>
+
+  <footer>
+    এটি টেলিটকের অফিশিয়াল টুল নয়। আপনার তথ্য আপনার কম্পিউটারেই থাকে, তাই অন্যের কম্পিউটারে সেভ করবেন না।
+    <a href="https://github.com/Nazmussakib247/teletalk-autofiller">GitHub-এ কোড দেখুন</a>
+  </footer>
+</main>
+
+<script>
+  const FILES = ["manifest.json", "popup.html", "popup.js", "content.js", "icon16.png", "icon48.png", "icon128.png"];
+  const FOLDER = "TeletalkAutoFiller";
+  const button = document.getElementById("download");
+  const statusBox = document.getElementById("status");
+
+  function setStatus(text, type) {
+    statusBox.textContent = text;
+    statusBox.className = type || "";
+  }
+
+  async function isEmpty(dir) {
+    for await (const name of dir.keys()) return false;
+    return true;
+  }
+
+  async function isOldCopy(dir) {
+    try {
+      const file = await (await dir.getFileHandle("manifest.json")).getFile();
+      return JSON.parse(await file.text()).name.startsWith(FOLDER);
+    } catch (err) {
+      return false;
+    }
+  }
+
+  async function saveFolder() {
+    let picked;
+    try {
+      picked = await window.showDirectoryPicker({ id: "teletalk", mode: "readwrite", startIn: "documents" });
+    } catch (err) {
+      if (err.name === "AbortError") setStatus("ফোল্ডার বাছা হয়নি। আবার বোতামে চাপুন।", "bad");
+      else throw err;
+      return;
+    }
+
+    button.disabled = true;
+    setStatus("ফাইল নামছে...");
+    // download everything first, so a network error does not leave half a folder
+    const contents = await Promise.all(FILES.map(async (name) => {
+      const res = await fetch(name, { cache: "no-cache" });
+      if (!res.ok) throw new Error(name);
+      return res.blob();
+    }));
+
+    // never mix these files with the user's other files
+    const direct = (await isEmpty(picked)) || (await isOldCopy(picked));
+    const target = direct ? picked : await picked.getDirectoryHandle(FOLDER, { create: true });
+    for (let i = 0; i < FILES.length; i++) {
+      const handle = await target.getFileHandle(FILES[i], { create: true });
+      const writer = await handle.createWritable();
+      await writer.write(contents[i]);
+      await writer.close();
+    }
+    const place = direct ? `"${picked.name}" ফোল্ডারে` : `"${picked.name}" এর ভেতরে "${FOLDER}" ফোল্ডারে`;
+    setStatus(`হয়ে গেছে। ফাইলগুলো ${place} আছে। এখন নিচের "Chrome-এ চালু করা" ধাপগুলো করুন।`, "ok");
+  }
+
+  if (!window.showDirectoryPicker) {
+    button.disabled = true;
+    setStatus("এই পেজটি কম্পিউটারের Google Chrome-এ খুলুন। মোবাইলে বা অন্য ব্রাউজারে ডাউনলোড হবে না।", "bad");
+  }
+
+  button.addEventListener("click", () => {
+    saveFolder()
+      .catch(() => setStatus("ফাইল নামানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা অন্য একটি ফোল্ডার বাছুন।", "bad"))
+      .finally(() => { button.disabled = false; });
+  });
+
+  document.getElementById("copy").addEventListener("click", async (event) => {
+    await navigator.clipboard.writeText("chrome://extensions");
+    event.target.textContent = "কপি হয়েছে";
+  });
+</script>
+</body>
+</html>

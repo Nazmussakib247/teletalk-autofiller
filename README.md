@@ -2,6 +2,8 @@
 
 A Chrome extension that fills Teletalk job application forms from a saved profile.
 
+[![Download extension](docs/download.svg)](https://nazmussakib247.github.io/teletalk-autofiller/)
+
 Applying for government jobs in Bangladesh means typing the same name, address and results into a 50+ field form for every post. Save those details once, open the application form, and click one button.
 
 ![Extension popup with sample data](docs/screenshot.png)
@@ -28,9 +30,12 @@ Check every field before you submit.
 
 ## Install
 
-1. Click Code > Download ZIP on this page and unzip it.
-2. Open `chrome://extensions` and turn on Developer mode.
-3. Click Load unpacked and select the unzipped folder.
+1. Open the [download page](https://nazmussakib247.github.io/teletalk-autofiller/) in Google Chrome on a computer and click the green button.
+2. Make a new folder in the window that opens and select it. The files are saved there, with nothing to unzip.
+3. Open `chrome://extensions` and turn on Developer mode.
+4. Click Load unpacked and select that folder. Keep the folder, the extension runs from it.
+
+The download page has the same steps in Bangla.
 
 ## Use
 
@@ -52,6 +57,7 @@ The profile is stored on your computer with `chrome.storage.local`. It is not en
 | `manifest.json` | Manifest V3 setup, limited to `teletalk.com.bd` |
 | `popup.html`, `popup.js` | Profile form, storage and image resizing |
 | `content.js` | Finds the fields on the page and fills them |
+| `index.html` | Download page, not part of the extension |
 
 Fields are matched by name or id first, then by label. Dropdowns are matched on the exact text before anything looser, so "Male" does not select "Female". Older spellings such as Jessore and Comilla match Jashore and Cumilla.
 

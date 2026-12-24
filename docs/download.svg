@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="72" viewBox="0 0 360 72" role="img" aria-label="Download extension">
+  <rect width="360" height="72" rx="10" fill="#1a7f37"/>
+  <path d="M48 18v24M37 32l11 11 11-11M34 53h28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="84" y="45" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="25" font-weight="700" fill="#fff">Download extension</text>
+</svg>
