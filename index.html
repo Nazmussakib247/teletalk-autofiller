@@ -86,6 +86,7 @@
   <button id="download" type="button">ডাউনলোড করুন</button>
   <p id="status" role="status"></p>
   <p id="count"></p>
+  <p>LGED, SBC ও BRRI-র ৮টি আসল আবেদন ফর্মে পরীক্ষা করা হয়েছে। একটি ফর্মের ৫০টির বেশি ঘর কয়েক সেকেন্ডে পূরণ হয়।</p>
 
   <h2>ডাউনলোড</h2>
   <ol>
@@ -127,6 +128,7 @@
   const RELEASES = "https://api.github.com/repos/Nazmussakib247/teletalk-autofiller/releases";
   const COUNT_FILE = "download-count.txt";
   const COUNT_URL = `https://github.com/Nazmussakib247/teletalk-autofiller/releases/download/v4.1.3/${COUNT_FILE}`;
+  const SHOW_FROM = 100; // keep the total hidden until it reaches this number
   const button = document.getElementById("download");
   const statusBox = document.getElementById("status");
 
@@ -138,7 +140,7 @@
   let total = null;
 
   function showTotal() {
-    if (total === null) return;
+    if (total === null || total < SHOW_FROM) return;
     document.getElementById("count").textContent = `মোট ডাউনলোড: ${total.toLocaleString("bn-BD")}`;
   }
 
