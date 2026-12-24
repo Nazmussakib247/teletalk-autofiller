@@ -4,7 +4,7 @@ A Chrome extension that fills Teletalk job application forms from a saved profil
 
 [![Download extension](docs/download.svg)](https://nazmussakib247.github.io/teletalk-autofiller/)
 
-Download page: https://nazmussakib247.github.io/teletalk-autofiller/
+![Total downloads](https://img.shields.io/github/downloads/Nazmussakib247/teletalk-autofiller/total?label=downloads&color=1a7f37)
 
 Applying for government jobs in Bangladesh means typing the same name, address and results into a 50+ field form for every post. Save those details once, open the application form, and click one button.
 
