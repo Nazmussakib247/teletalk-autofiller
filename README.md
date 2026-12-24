@@ -4,6 +4,8 @@ A Chrome extension that fills Teletalk job application forms from a saved profil
 
 [![Download extension](docs/download.svg)](https://nazmussakib247.github.io/teletalk-autofiller/)
 
+Download page: https://nazmussakib247.github.io/teletalk-autofiller/
+
 Applying for government jobs in Bangladesh means typing the same name, address and results into a 50+ field form for every post. Save those details once, open the application form, and click one button.
 
 ![Extension popup with sample data](docs/screenshot.png)
@@ -62,6 +64,14 @@ The profile is stored on your computer with `chrome.storage.local`. It is not en
 Fields are matched by name or id first, then by label. Dropdowns are matched on the exact text before anything looser, so "Male" does not select "Female". Older spellings such as Jessore and Comilla match Jashore and Cumilla.
 
 It is plain JavaScript with no dependencies or build step.
+
+## Built with
+
+- JavaScript, HTML and CSS
+- Chrome Extensions API, Manifest V3: content script, messaging and `chrome.storage`
+- Canvas API for resizing the photo and signature
+- File System Access API for saving the extension folder from the download page
+- GitHub Pages for hosting the download page
 
 ## Testing
 
