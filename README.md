@@ -18,6 +18,12 @@ Applying for government jobs in Bangladesh means typing the same name, address a
 
 This is an unofficial tool. It is not affiliated with Teletalk.
 
+## Video tutorial
+
+Download, setup and filling a form, step by step in Bangla (2 minutes).
+
+[![Watch the tutorial on YouTube](docs/tutorial.jpg)](https://youtu.be/T-XDQa46Br8)
+
 ## What it fills
 
 - Personal details, NID, birth registration, passport, quota, contact details
