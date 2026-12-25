@@ -14,7 +14,7 @@ A Chrome extension that fills Teletalk job application forms from a saved profil
 
 Applying for government jobs in Bangladesh means typing the same name, address and results into a 50+ field form for every post. Save those details once, open the application form, and click one button.
 
-![Extension popup with sample data](docs/screenshot.png)
+[![Watch the promo video on YouTube](docs/promo.jpg)](https://youtu.be/xirDd5RVkMg)
 
 This is an unofficial tool. It is not affiliated with Teletalk.
 
@@ -50,6 +50,8 @@ Check every field before you submit.
 The download page has the same steps in Bangla.
 
 ## Use
+
+![Extension popup with sample data](docs/screenshot.png)
 
 1. Click the extension icon, enter your details and click Save Profile.
 2. Open an application form on a `teletalk.com.bd` site and wait for it to finish loading.
