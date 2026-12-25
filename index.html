@@ -130,6 +130,7 @@
     <li>এক্সটেনশনের আইকনে চাপ দিয়ে নিজের তথ্য লিখুন, তারপর <span class="chip">Save Profile</span> চাপুন।</li>
     <li>টেলিটকের আবেদন ফর্ম খুলুন এবং পেজ পুরো লোড হতে দিন।</li>
     <li>আবার আইকনে চাপ দিয়ে <span class="chip">Fill Current Form</span> চাপুন।</li>
+    <li>গ্র্যাজুয়েশন, মাস্টার্স বা চাকরির অভিজ্ঞতা দিতে চাইলে ফর্মে ওই অংশের <span class="chip">If Applicable</span> এ টিক দিন, নিজে থেকেই পূরণ হবে।</li>
     <li>প্রতিটি ঘর মিলিয়ে দেখুন। ক্যাপচা ও সাবমিট আপনি নিজে করবেন।</li>
   </ol>
 
@@ -140,7 +141,7 @@
 </main>
 
 <script>
-  const FILES = ["manifest.json", "popup.html", "popup.js", "content.js", "icon16.png", "icon48.png", "icon128.png"];
+  const FILES = ["manifest.json", "popup.html", "popup.js", "options.js", "match.js", "content.js", "icon16.png", "icon48.png", "icon128.png"];
   const FOLDER = "TeletalkAutoFiller";
   // GitHub counts downloads of release files, so this small file is requested once per saved copy
   const RELEASES = "https://api.github.com/repos/Nazmussakib247/teletalk-autofiller/releases";
@@ -210,7 +211,8 @@
     }));
 
     // never mix these files with the user's other files
-    const direct = (await isEmpty(picked)) || (await isOldCopy(picked));
+    const isUpdate = await isOldCopy(picked);
+    const direct = isUpdate || (await isEmpty(picked));
     const target = direct ? picked : await picked.getDirectoryHandle(FOLDER, { create: true });
     for (let i = 0; i < FILES.length; i++) {
       const handle = await target.getFileHandle(FILES[i], { create: true });
@@ -219,7 +221,11 @@
       await writer.close();
     }
     const place = direct ? `"${picked.name}" ফোল্ডারে` : `"${picked.name}" এর ভেতরে "${FOLDER}" ফোল্ডারে`;
-    setStatus(`হয়ে গেছে। ফাইলগুলো ${place} আছে। এখন নিচের "Chrome-এ চালু করা" ধাপগুলো করুন।`, "ok");
+    const { version } = JSON.parse(await contents[FILES.indexOf("manifest.json")].text());
+    const next = isUpdate
+      ? 'এখন chrome://extensions খুলে এক্সটেনশনের Reload চিহ্নে চাপুন। আপনার সেভ করা তথ্য আগের মতোই থাকবে।'
+      : 'এখন নিচের "Chrome-এ চালু করা" ধাপগুলো করুন।';
+    setStatus(`হয়ে গেছে। ভার্সন ${version} এর ফাইলগুলো ${place} আছে। ${next}`, "ok");
     countDownload();
   }
 

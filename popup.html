@@ -2,322 +2,703 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>TeletalkAutoFiller v4</title>
+  <title>TeletalkAutoFiller</title>
   <style>
+    :root {
+      --green: #1a7f37;
+      --dark: #0e3420;
+      --line: #dbe4de;
+      --text: #17231c;
+      --soft: #5a6a60;
+      --red: #cf222e;
+    }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      width: 340px;
-      margin: 0;
-      padding: 12px;
-      background: #f6f8fa;
-      color: #1f2328;
+      font-family: "Segoe UI", "Nirmala UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      width: 420px;
+      margin: 0 auto;
+      background: #f3f7f4;
+      color: var(--text);
       font-size: 12px;
     }
-    h2 {
-      font-size: 15px;
-      margin: 0 0 8px 0;
-      color: #0969da;
+    [hidden] {
+      display: none !important;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 12px;
+      background: linear-gradient(120deg, #0e3420, #17603a);
+      color: #fff;
+    }
+    header img {
+      border-radius: 11px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    .brand {
+      flex: 1;
+      min-width: 0;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.25;
+      letter-spacing: -0.2px;
+    }
+    h1 span {
+      color: #8be0a4;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #d5e6db;
+    }
+    #author {
+      display: grid;
+      grid-template-columns: auto auto;
+      align-items: center;
+      column-gap: 8px;
+      padding: 6px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      line-height: 1.3;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    #author:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    #author small {
+      font-size: 10px;
+      color: #d5e6db;
+    }
+    #author strong {
+      grid-row: 2;
+      font-size: 11.5px;
+    }
+    #author svg {
+      grid-row: 1 / 3;
+      grid-column: 2;
+    }
+    #notice {
+      margin: 0;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #e6f2ea;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #35513f;
+    }
+    main {
+      padding: 10px 12px 2px;
     }
     .section {
       background: #fff;
-      border: 1px solid #d0d7de;
-      border-radius: 6px;
-      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
       margin-bottom: 8px;
+      padding: 0 12px;
     }
-    .section h3 {
-      font-size: 12px;
-      margin: 0 0 6px 0;
-      color: #24292f;
+    .section[open] {
+      border-color: #a9cdb4;
+      padding-bottom: 12px;
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 -12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+    summary span {
+      flex: 1;
+    }
+    summary::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      margin: -3px 3px 0;
+      border: solid var(--soft);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    [open] > summary::after {
+      margin-top: 3px;
+      transform: rotate(-135deg);
+    }
+    summary:hover {
+      background: #f3f7f4;
+    }
+    summary em {
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: #fff1d6;
+      color: #7a4b00;
+      font-size: 11px;
+      font-style: normal;
+    }
+    summary em.done {
+      background: #dff3e4;
+      color: #14632b;
+    }
+    summary em:empty {
+      display: none;
     }
     label {
       display: block;
-      margin-top: 5px;
+      margin-top: 8px;
       font-weight: 600;
+      color: #3c4a42;
+    }
+    label b {
+      color: var(--red);
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--green);
     }
     input[type="text"],
-    input[type="email"],
     input[type="date"],
     input[type="file"],
     select {
       width: 100%;
+      height: 32px;
       box-sizing: border-box;
-      padding: 5px 6px;
-      margin-top: 2px;
-      border: 1px solid #d0d7de;
+      margin-top: 3px;
+      padding: 5px 8px;
+      border: 1px solid #c9d5cd;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    select {
+      appearance: none;
+      padding-right: 24px;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%235a6a60' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center;
+      text-overflow: ellipsis;
+    }
+    input::placeholder {
+      color: #8b9a90;
+    }
+    input[type="file"] {
+      padding: 4px;
+      font-size: 11px;
+      color: var(--soft);
+    }
+    input::file-selector-button {
+      height: 22px;
+      margin-right: 8px;
+      border: none;
       border-radius: 4px;
-      font-size: 12px;
+      background: #dff3e4;
+      color: #14632b;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    :is(input, select, button, summary, a):focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 1px;
     }
     .row {
       display: flex;
-      gap: 6px;
+      gap: 10px;
     }
-    .row > div {
+    .row > .field {
       flex: 1;
+      min-width: 0;
+    }
+    .bad input,
+    .bad select {
+      border-color: var(--red);
+      background-color: #fff5f5;
+    }
+    .hint {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--red);
     }
     .actions {
       display: flex;
       gap: 8px;
-      margin-top: 10px;
     }
     button {
       flex: 1;
-      padding: 8px;
-      border: none;
-      border-radius: 6px;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #c9d5cd;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 12px;
+    }
+    button:hover {
+      background: #eaf1ec;
     }
     .exp-card {
-      border-top: 1px solid #d0d7de;
-      padding: 6px 0;
+      margin-top: 10px;
+      padding: 4px 10px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
     }
-    #saveBtn {
-      background: #eaeef2;
-      color: #24292f;
-      border: 1px solid #d0d7de;
+    .removeExp,
+    #addExpBtn,
+    #tabBtn {
+      height: 30px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .removeExp,
+    #clearBtn {
+      color: var(--red);
+    }
+    #tabBtn {
+      width: 100%;
     }
     #fillBtn {
-      background: #1a7f37;
+      flex: 1.6;
+      border-color: var(--green);
+      background: var(--green);
       color: #fff;
     }
-    #status {
+    #fillBtn:hover {
+      background: #14632b;
+    }
+    #bottom {
+      position: sticky;
+      bottom: 0;
+      padding: 10px 12px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+    }
+    .preview {
       margin-top: 8px;
+      text-align: center;
+    }
+    .preview img {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fff;
+    }
+    .preview p {
+      margin: 4px 0 0;
       font-size: 11px;
-      color: #0969da;
-      min-height: 16px;
+      color: var(--soft);
+      white-space: pre-line;
+    }
+    dialog {
+      width: 310px;
+      box-sizing: border-box;
+      padding: 20px 18px 16px;
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 10px 32px rgba(14, 52, 32, 0.35);
+      color: var(--text);
+      text-align: center;
+    }
+    dialog::backdrop {
+      background: rgba(14, 52, 32, 0.55);
+    }
+    dialog h3 {
+      margin: 8px 0 6px;
+      font-size: 16px;
+    }
+    dialog p {
+      margin: 0 0 16px;
+      max-height: 220px;
+      overflow-y: auto;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .good {
+      color: var(--green);
+    }
+    .danger {
+      color: var(--red);
+    }
+    #boxYes {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+    }
+    #boxYes.delete {
+      border-color: var(--red);
+      background: var(--red);
+    }
+    #toast {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      background: #dff3e4;
+      box-shadow: 0 4px 14px rgba(14, 52, 32, 0.25);
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 1;
+    }
+    #toast svg {
+      flex: none;
+    }
+    #status {
+      max-height: 110px;
+      overflow-y: auto;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #3c4a42;
       white-space: pre-wrap;
+    }
+    #status:not(:empty) {
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <h2>TeletalkAutoFiller v4</h2>
-  <p>Unofficial tool. Not affiliated with Teletalk. Check every field before submitting. CAPTCHA is left to you.</p>
+  <header>
+    <img src="icon128.png" alt="" width="46" height="46" />
+    <div class="brand">
+      <h1>Teletalk<span>AutoFiller</span></h1>
+      <p>সরকারি চাকরির আবেদন ফর্ম, এক ক্লিকেই পূরণ</p>
+    </div>
+    <a id="author" href="https://www.linkedin.com/in/nazmussakib247" target="_blank" rel="noopener" title="Nazmus Sakib on LinkedIn">
+      <small>Made by</small>
+      <strong>Nazmus Sakib</strong>
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="LinkedIn"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/></svg>
+    </a>
+  </header>
+  <p id="notice">Unofficial tool. Not affiliated with Teletalk. Check every field before submitting. CAPTCHA is left to you.</p>
 
-  <div class="section">
-    <h3>Personal Info</h3>
-    <label>Applicant Name <input type="text" id="name" placeholder="Full Name" /></label>
+  <main>
+  <details class="section" data-title="Basic Information">
+    <summary><span>Basic Information</span><em></em></summary>
     <div class="row">
-      <div><label>Father's Name <input type="text" id="father" /></label></div>
-      <div><label>Mother's Name <input type="text" id="mother" /></label></div>
+      <div class="field"><label><span>Applicant's Name</span> <b>*</b> <input type="text" id="name" data-type="name" maxlength="50" data-required /></label></div>
     </div>
     <div class="row">
-      <div><label>Date of Birth <input type="date" id="dob" /></label></div>
-      <div>
-        <label>Gender
-          <select id="gender">
-            <option value="">--Select--</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Others">Others</option>
-          </select>
-        </label>
+      <div class="field"><label><span>আবেদনকারীর নাম (বাংলায়)</span> <b>*</b> <input type="text" id="name_bn" data-type="bangla" maxlength="50" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Father's Name</span> <b>*</b> <input type="text" id="father" data-type="name" maxlength="50" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>পিতার নাম (বাংলায়)</span> <b>*</b> <input type="text" id="father_bn" data-type="bangla" maxlength="50" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Mother's Name</span> <b>*</b> <input type="text" id="mother" data-type="name" maxlength="50" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>মাতার নাম (বাংলায়)</span> <b>*</b> <input type="text" id="mother_bn" data-type="bangla" maxlength="50" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Date of Birth</span> <b>*</b> <input type="date" id="dob" data-required /></label></div>
+      <div class="field"><label><span>Nationality</span> <b>*</b> <select id="nationality" data-required><option selected>Bangladeshi</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Religion</span> <b>*</b> <select id="religion" data-options="religion" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Gender</span> <b>*</b> <select id="gender" data-options="gender" data-required><option value="">Select</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>National ID</span> <b>*</b> <select id="has_nid" data-required><option value="">Select</option><option>Yes</option><option>No</option></select></label></div>
+      <div class="field" data-show="has_nid=Yes"><label><span>National ID Number</span> <b>*</b> <input type="text" id="nid" data-type="digits" maxlength="17" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Birth Registration</span> <b>*</b> <select id="breg" data-required><option value="">Select</option><option>Yes</option><option>No</option></select></label></div>
+      <div class="field" data-show="breg=Yes"><label><span>Birth Registration Number</span> <b>*</b> <input type="text" id="breg_no" data-type="digits" maxlength="17" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Passport ID</span> <b>*</b> <select id="passport" data-required><option value="">Select</option><option>Yes</option><option>No</option></select></label></div>
+      <div class="field" data-show="passport=Yes"><label><span>Passport Number</span> <b>*</b> <input type="text" id="passport_no" data-type="passport" maxlength="15" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Marital Status</span> <b>*</b> <select id="marital_status" data-options="marital_status" data-required><option value="">Select</option></select></label></div>
+      <div class="field" data-show="marital_status=Married"><label><span>Spouse Name</span> <b>*</b> <input type="text" id="spouse_name" data-type="name" maxlength="50" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Mobile Number</span> <b>*</b> <input type="text" id="mobile" data-type="digits" maxlength="11" placeholder="01XXXXXXXXX" data-required /></label></div>
+      <div class="field"><label><span>Confirm Mobile Number</span> <b>*</b> <input type="text" id="confirm_mobile" data-type="digits" maxlength="11" placeholder="01XXXXXXXXX" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Email</span> <b>*</b> <input type="text" id="email" data-type="email" maxlength="50" placeholder="example@gmail.com" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Quota</span> <b>*</b> <select id="quota" data-options="quota" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Departmental Status</span> <b>*</b> <select id="dep_status" data-options="dep_status" data-required><option value="">Select</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field" data-show="quota=Child of Freedom Fighter|Child of Martyred Freedom Fighter|Child of War Heroine (Birangana)|Ethnic Minority"><label><span>Quota Details</span> <b>*</b> <input type="text" id="quota_details" data-type="english" maxlength="100" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field" data-show="quota=Physically Challenged"><label><span>Dictation writer (শ্রুতি লেখক) required?</span> <b>*</b> <select id="is_dictation_required" data-required><option value="">Select</option><option>Yes</option><option>No</option></select></label></div>
+    </div>
+  </details>
+
+  <details class="section" data-title="Present Address (বর্তমান ঠিকানা)">
+    <summary><span>Present Address (বর্তমান ঠিকানা)</span><em></em></summary>
+    <div class="row">
+      <div class="field"><label><span>Care Of</span> <b>*</b> <input type="text" id="present_careof" data-type="name" maxlength="50" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Village/ Road/ House/ Flat</span> <b>*</b> <input type="text" id="present_village" data-type="english" maxlength="150" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>District</span> <b>*</b> <select id="present_district" data-options="district" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Upazila/P.S.</span> <b>*</b> <select id="present_upazila" data-required><option value="">Select</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Post Office</span> <b>*</b> <input type="text" id="present_post" data-type="english" maxlength="50" data-required /></label></div>
+      <div class="field"><label><span>Post Code</span> <b>*</b> <input type="text" id="present_postcode" data-type="digits" maxlength="4" data-required /></label></div>
+    </div>
+  </details>
+
+  <details class="section" data-title="Permanent Address (স্থায়ী ঠিকানা)">
+    <summary><span>Permanent Address (স্থায়ী ঠিকানা)</span><em></em></summary>
+    <label class="check"><input type="checkbox" id="same_as_present" /> Same as Present Address</label>
+    <div data-show="same_as_present=off">
+    <div class="row">
+      <div class="field"><label><span>Care Of</span> <b>*</b> <input type="text" id="permanent_careof" data-type="name" maxlength="50" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Village/ Road/ House/ Flat</span> <b>*</b> <input type="text" id="permanent_village" data-type="english" maxlength="150" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>District</span> <b>*</b> <select id="permanent_district" data-options="district" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Upazila/P.S.</span> <b>*</b> <select id="permanent_upazila" data-required><option value="">Select</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Post Office</span> <b>*</b> <input type="text" id="permanent_post" data-type="english" maxlength="50" data-required /></label></div>
+      <div class="field"><label><span>Post Code</span> <b>*</b> <input type="text" id="permanent_postcode" data-type="digits" maxlength="4" data-required /></label></div>
+    </div>
+    </div>
+  </details>
+
+  <details class="section" data-title="JSC/Class Eight Level">
+    <summary><span>JSC/Class Eight Level</span><em></em></summary>
+    <label class="check"><input type="checkbox" id="applicable_jsc" /> If Applicable</label>
+    <div data-show="applicable_jsc=on">
+    <div class="row">
+      <div class="field"><label><span>Examination</span> <b>*</b> <select id="jsc_exam" data-options="jsc_exam" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Roll No</span> <b>*</b> <input type="text" id="jsc_roll" data-type="digits" maxlength="20" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>School</span> <b>*</b> <input type="text" id="jsc_institute" data-type="english" maxlength="100" data-required /></label></div>
+      <div class="field"><label><span>Board</span> <b>*</b> <select id="jsc_board" data-options="jsc_board" data-required><option value="">Select</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Result</span> <b>*</b> <select id="jsc_result_type" data-options="jsc_result_type" data-required><option value="">Select</option></select></label></div>
+      <div class="field" data-show="jsc_result_type=GPA(out of 4)|GPA(out of 5)"><label><span>GPA</span> <b>*</b> <input type="text" id="jsc_result" data-type="decimal" maxlength="4" data-required /></label></div>
+      <div class="field"><label><span>Passing Year</span> <b>*</b> <select id="jsc_year" data-options="year" data-required><option value="">Select</option></select></label></div>
+    </div>
+    </div>
+  </details>
+
+  <details class="section" data-title="SSC/Equivalent Level">
+    <summary><span>SSC/Equivalent Level</span><em></em></summary>
+    <div class="row">
+      <div class="field"><label><span>Examination</span> <b>*</b> <select id="ssc_exam" data-options="ssc_exam" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Roll No</span> <b>*</b> <input type="text" id="ssc_roll" data-type="digits" maxlength="20" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Group/Subject</span> <b>*</b> <select id="ssc_group" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Board</span> <b>*</b> <select id="ssc_board" data-options="ssc_board" data-required><option value="">Select</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field" data-show="ssc_group=Other"><label><span>Group/Subject Name</span> <b>*</b> <input type="text" id="ssc_group_other" data-type="english" maxlength="50" data-required /></label></div>
+      <div class="field" data-show="ssc_board=Other"><label><span>Board Name</span> <b>*</b> <input type="text" id="ssc_board_other" data-type="name" maxlength="50" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Result</span> <b>*</b> <select id="ssc_result_type" data-options="ssc_result_type" data-required><option value="">Select</option></select></label></div>
+      <div class="field" data-show="ssc_result_type=GPA(out of 4)|GPA(out of 5)"><label><span>GPA</span> <b>*</b> <input type="text" id="ssc_result" data-type="decimal" maxlength="4" data-required /></label></div>
+      <div class="field"><label><span>Passing Year</span> <b>*</b> <select id="ssc_year" data-options="year" data-required><option value="">Select</option></select></label></div>
+    </div>
+  </details>
+
+  <details class="section" data-title="HSC/Equivalent Level">
+    <summary><span>HSC/Equivalent Level</span><em></em></summary>
+    <div class="row">
+      <div class="field"><label><span>Examination</span> <b>*</b> <select id="hsc_exam" data-options="hsc_exam" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Roll No</span> <b>*</b> <input type="text" id="hsc_roll" data-type="digits" maxlength="20" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Group/Subject</span> <b>*</b> <select id="hsc_group" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Board</span> <b>*</b> <select id="hsc_board" data-options="hsc_board" data-required><option value="">Select</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field" data-show="hsc_group=Other"><label><span>Group/Subject Name</span> <b>*</b> <input type="text" id="hsc_group_other" data-type="english" maxlength="50" data-required /></label></div>
+      <div class="field" data-show="hsc_board=Other"><label><span>Board Name</span> <b>*</b> <input type="text" id="hsc_board_other" data-type="name" maxlength="50" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Result</span> <b>*</b> <select id="hsc_result_type" data-options="hsc_result_type" data-required><option value="">Select</option></select></label></div>
+      <div class="field" data-show="hsc_result_type=GPA(out of 4)|GPA(out of 5)"><label><span>GPA</span> <b>*</b> <input type="text" id="hsc_result" data-type="decimal" maxlength="4" data-required /></label></div>
+      <div class="field"><label><span>Passing Year</span> <b>*</b> <select id="hsc_year" data-options="year" data-required><option value="">Select</option></select></label></div>
+    </div>
+  </details>
+
+  <details class="section" data-title="Graduation/Equivalent Level">
+    <summary><span>Graduation/Equivalent Level</span><em></em></summary>
+    <div class="row">
+      <div class="field"><label><span>Examination</span> <b>*</b> <select id="gra_exam" data-options="gra_exam" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Subject/Degree</span> <b>*</b> <select id="gra_subject" data-required><option value="">Select</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field" data-show="gra_subject=Other"><label><span>Subject/Degree Name</span> <b>*</b> <input type="text" id="gra_subject_other" data-type="english" maxlength="100" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>University/Inst.</span> <b>*</b> <select id="gra_institute" data-options="institute" data-required><option value="">Select</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field" data-show="gra_institute=Other"><label><span>University/Inst. Name</span> <b>*</b> <input type="text" id="gra_institute_other" data-type="english" maxlength="100" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Result</span> <b>*</b> <select id="gra_result_type" data-options="gra_result_type" data-required><option value="">Select</option></select></label></div>
+      <div class="field" data-show="gra_result_type=CGPA(out of 4)|CGPA(out of 5)"><label><span>CGPA</span> <b>*</b> <input type="text" id="gra_result" data-type="decimal" maxlength="4" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Passing Year</span> <b>*</b> <select id="gra_year" data-options="year" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Course Duration</span> <b>*</b> <select id="gra_duration" data-options="gra_duration" data-required><option value="">Select</option></select></label></div>
+    </div>
+  </details>
+
+  <details class="section" data-title="Masters/Equivalent Level">
+    <summary><span>Masters/Equivalent Level</span><em></em></summary>
+    <label class="check"><input type="checkbox" id="applicable_mas" /> If Applicable</label>
+    <div data-show="applicable_mas=on">
+    <div class="row">
+      <div class="field"><label><span>Examination</span> <b>*</b> <select id="mas_exam" data-options="mas_exam" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Subject/Degree</span> <b>*</b> <select id="mas_subject" data-options="mas_subject" data-required><option value="">Select</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field" data-show="mas_subject=Other"><label><span>Subject/Degree Name</span> <b>*</b> <input type="text" id="mas_subject_other" data-type="english" maxlength="100" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>University/Inst.</span> <b>*</b> <select id="mas_institute" data-options="institute" data-required><option value="">Select</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field" data-show="mas_institute=Other"><label><span>University/Inst. Name</span> <b>*</b> <input type="text" id="mas_institute_other" data-type="english" maxlength="100" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Result</span> <b>*</b> <select id="mas_result_type" data-options="mas_result_type" data-required><option value="">Select</option></select></label></div>
+      <div class="field" data-show="mas_result_type=CGPA(out of 4)|CGPA(out of 5)"><label><span>CGPA</span> <b>*</b> <input type="text" id="mas_result" data-type="decimal" maxlength="4" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Passing Year</span> <b>*</b> <select id="mas_year" data-options="year" data-required><option value="">Select</option></select></label></div>
+      <div class="field"><label><span>Course Duration</span> <b>*</b> <select id="mas_duration" data-options="mas_duration" data-required><option value="">Select</option></select></label></div>
+    </div>
+    </div>
+  </details>
+
+  <details class="section" data-title="Job Experiences">
+    <summary><span>Job Experiences</span><em></em></summary>
+    <label class="check"><input type="checkbox" id="applicable_exp" /> If Applicable</label>
+    <div data-show="applicable_exp=on">
+      <div id="experiences"></div>
+      <button id="addExpBtn" type="button">+ Add More</button>
+    </div>
+  </details>
+
+  <details class="section" data-title="Other Answers">
+    <summary><span>Other Answers</span><em></em></summary>
+    <label class="check"><input type="checkbox" id="opt_other_qualifications" /> Answer "Yes" to all Other Qualifications (only if true for you)</label>
+    <label class="check"><input type="checkbox" id="opt_declaration" /> Tick the declaration box (read the form first)</label>
+  </details>
+
+  <details class="section" data-title="Photo &amp; Signature (auto resized)">
+    <summary><span>Photo &amp; Signature (auto resized)</span><em></em></summary>
+    <div class="row">
+      <div class="field">
+        <label><span>Photo (300x300)</span> <input type="file" id="photoInput" accept="image/*" /></label>
+        <div class="preview" id="photoPreview"><img alt="" width="110" height="110" hidden /><p></p></div>
+      </div>
+      <div class="field">
+        <label><span>Signature (300x80)</span> <input type="file" id="sigInput" accept="image/*" /></label>
+        <div class="preview" id="sigPreview"><img alt="" width="165" height="44" hidden /><p></p></div>
       </div>
     </div>
-    <div class="row">
-      <div><label>Religion <input type="text" id="religion" placeholder="Islam" /></label></div>
-      <div><label>Mobile <input type="text" id="mobile" placeholder="01XXXXXXXXX" /></label></div>
+    <button id="tabBtn" type="button">Popup closes when choosing a photo? Open in a tab</button>
+  </details>
+
+  </main>
+
+  <div id="bottom">
+    <div class="actions">
+      <button id="clearBtn" type="button">Delete Data</button>
+      <button id="saveBtn" type="button">Save Profile</button>
+      <button id="fillBtn" type="button">Fill Current Form</button>
     </div>
-    <label>Email <input type="email" id="email" placeholder="example@gmail.com" /></label>
-    <label>National ID (NID) <input type="text" id="nid" /></label>
+    <div id="status"></div>
   </div>
 
-  <div class="section">
-    <h3>Present Address</h3>
-    <div class="row">
-      <div><label>District (text/value) <input type="text" id="present_district" placeholder="Khulna" /></label></div>
-      <div><label>Upazila (text/value) <input type="text" id="present_upazila" placeholder="Fultala" /></label></div>
-    </div>
-    <label>Village/Road <input type="text" id="present_village" /></label>
-    <div class="row">
-      <div><label>Post Office <input type="text" id="present_post" /></label></div>
-      <div><label>Post Code <input type="text" id="present_postcode" /></label></div>
-    </div>
-  </div>
+  <template id="goodIcon">
+    <svg class="good" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="20" /><path d="M15 25l6 6 12-13" /></svg>
+  </template>
+  <template id="dangerIcon">
+    <svg class="danger" width="52" height="48" viewBox="0 0 52 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 5L48 43H4z" /><path d="M26 19v11M26 36.5v.1" /></svg>
+  </template>
 
-  <div class="section">
-    <h3>Education (SSC / HSC / Graduation)</h3>
-    <div class="row">
-      <div><label>SSC Exam <input type="text" id="ssc_exam" value="S.S.C" placeholder="SSC" /></label></div>
-      <div><label>SSC Group <input type="text" id="ssc_group" placeholder="Science" /></label></div>
+  <dialog id="box">
+    <div id="boxIcon"></div>
+    <h3 id="boxTitle"></h3>
+    <p id="boxText"></p>
+    <div class="actions">
+      <button id="boxNo" type="button">না, থাক</button>
+      <button id="boxYes" type="button"></button>
     </div>
-    <div class="row">
-      <div><label>HSC Exam <input type="text" id="hsc_exam" value="H.S.C" placeholder="HSC" /></label></div>
-      <div><label>HSC Group <input type="text" id="hsc_group" placeholder="Science" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Grad Exam <input type="text" id="gra_exam" placeholder="Honors" /></label></div>
-      <div><label>Grad Subject <input type="text" id="gra_subject" placeholder="Computer Science" /></label></div>
-    </div>
-    <label>Grad University (code/name) <input type="text" id="gra_institute" placeholder="253 (NUBTK)" /></label>
-  </div>
-
-  <div class="section">
-    <h3>Other Info</h3>
-    <div class="row">
-      <div><label>Name (Bangla) <input type="text" id="name_bn" /></label></div>
-      <div><label>Marital Status <input type="text" id="marital_status" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Quota <input type="text" id="quota" placeholder="Not Applicable" /></label></div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h3>Permanent Address</h3>
-    <div class="row">
-      <div><label>District <input type="text" id="permanent_district" /></label></div>
-      <div><label>Upazila <input type="text" id="permanent_upazila" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Village/Road <input type="text" id="permanent_village" /></label></div>
-      <div><label>Post Office <input type="text" id="permanent_post" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Post Code <input type="text" id="permanent_postcode" /></label></div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h3>Results (as written in the form)</h3>
-    <div class="row">
-      <div><label>SSC Board <input type="text" id="ssc_board" /></label></div>
-      <div><label>SSC Roll <input type="text" id="ssc_roll" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>SSC Result Type <input type="text" id="ssc_result_type" value="GPA(out of 5)" /></label></div>
-      <div><label>SSC Result <input type="text" id="ssc_result" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>SSC Year <input type="text" id="ssc_year" /></label></div>
-      <div><label>HSC Board <input type="text" id="hsc_board" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>HSC Roll <input type="text" id="hsc_roll" /></label></div>
-      <div><label>HSC Result Type <input type="text" id="hsc_result_type" value="GPA(out of 5)" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>HSC Result <input type="text" id="hsc_result" /></label></div>
-      <div><label>HSC Year <input type="text" id="hsc_year" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Grad Result Type <input type="text" id="gra_result_type" value="CGPA(out of 4)" /></label></div>
-      <div><label>Grad Result <input type="text" id="gra_result" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Grad Year <input type="text" id="gra_year" /></label></div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h3>More Details</h3>
-    <div class="row">
-      <div><label>Father's Name (Bangla) <input type="text" id="father_bn" placeholder="" /></label></div>
-      <div><label>Mother's Name (Bangla) <input type="text" id="mother_bn" placeholder="" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Nationality <input type="text" id="nationality" value="Bangladeshi" placeholder="Bangladeshi" /></label></div>
-      <div><label>Spouse Name <input type="text" id="spouse_name" placeholder="" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Birth Registration No <input type="text" id="breg_no" placeholder="" /></label></div>
-      <div><label>Passport No <input type="text" id="passport_no" placeholder="" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Departmental Status <input type="text" id="dep_status" value="Not Applicable" placeholder="Not Applicable" /></label></div>
-      <div><label>Grad Duration <input type="text" id="gra_duration" placeholder="04 Years" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Present Care Of <input type="text" id="present_careof" placeholder="" /></label></div>
-      <div><label>Permanent Care Of <input type="text" id="permanent_careof" placeholder="" /></label></div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h3>Master's (if applicable)</h3>
-    <div class="row">
-      <div><label>Exam <input type="text" id="mas_exam" value="" placeholder="M.Sc" /></label></div>
-      <div><label>Subject <input type="text" id="mas_subject" value="" placeholder="" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>University <input type="text" id="mas_institute" value="" placeholder="" /></label></div>
-      <div><label>Passing Year <input type="text" id="mas_year" value="" placeholder="" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Result Type <input type="text" id="mas_result_type" value="CGPA(out of 4)" placeholder="" /></label></div>
-      <div><label>Result <input type="text" id="mas_result" value="" placeholder="" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Duration <input type="text" id="mas_duration" value="" placeholder="01 Year" /></label></div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h3>Class 8 / JSC (for posts that ask for it)</h3>
-    <div class="row">
-      <div><label>Exam <input type="text" id="jsc_exam" placeholder="JSC" /></label></div><div><label>Roll <input type="text" id="jsc_roll" placeholder="" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>School <input type="text" id="jsc_institute" placeholder="" /></label></div><div><label>Board <input type="text" id="jsc_board" placeholder="Dhaka" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Result Type <input type="text" id="jsc_result_type" placeholder="GPA(out of 5)" /></label></div><div><label>Result <input type="text" id="jsc_result" placeholder="" /></label></div>
-    </div>
-    <div class="row">
-      <div><label>Passing Year <input type="text" id="jsc_year" placeholder="" /></label></div>
-    </div>
-  </div>
-
-  <div class="section">
-    <h3>Job Experience</h3>
-    <div id="experiences"></div>
-    <button id="addExpBtn" type="button">+ Add Experience</button>
-  </div>
-
-  <div class="section">
-    <h3>Other Answers</h3>
-    <div class="row">
-      <div><label>Birth Registration (if no number) <select id="breg"><option value="">--</option><option value="No" selected>No</option></select></label></div>
-      <div><label>Passport (if no number) <select id="passport"><option value="">--</option><option value="No" selected>No</option></select></label></div>
-    </div>
-    <div class="row">
-      <div><label>Dictation Writer <select id="is_dictation_required"><option value="">--</option><option value="No" selected>No</option><option value="Yes">Yes</option></select></label></div>
-    </div>
-    <label><input type="checkbox" id="opt_other_qualifications" /> Answer "Yes" to all Other Qualifications (only if true for you)</label>
-    <label><input type="checkbox" id="opt_declaration" /> Tick the declaration box (read the form first)</label>
-  </div>
-
-  <div class="section">
-    <h3>Photo &amp; Signature (auto resized)</h3>
-    <label>Photo (300x300 JPG/PNG) <input type="file" id="photoInput" accept="image/*" /></label>
-    <label>Signature (300x80 JPG/PNG) <input type="file" id="sigInput" accept="image/*" /></label>
-  </div>
-
-  <button id="tabBtn" type="button">Popup closes when choosing a photo? Open in a tab</button>
-  <div class="actions">
-    <button id="clearBtn" type="button">Delete Data</button>
-    <button id="saveBtn">Save Profile</button>
-    <button id="fillBtn">Fill Current Form</button>
-  </div>
-  <div id="status"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
 
   <template id="expTemplate">
     <div class="exp-card">
-      <label>Employment Type <select data-key="employment_type"><option value="">--Select--</option><option>Regular Basis Under Revenue Budget</option><option>Ad-hoc Basis Under Revenue Budget</option><option>Temporary Basis Under Revenue Budget</option><option>Work Charged Basis Under Revenue Budget</option><option>Temporary Basis Under Development Project</option><option>Work Charged Basis Under Development Project</option><option>Autonomous/Semi Autonomous Organization</option><option>Private Organization</option><option>Business/Self Employed</option></select></label>
-      <label>Designation <input type="text" data-key="designation" maxlength="50" /></label>
-      <label>Organization <input type="text" data-key="organization" maxlength="100" /></label>
-      <label>Office Address <input type="text" data-key="office_address" maxlength="100" /></label>
-      <div class="row">
-        <div><label>Start Date <input type="date" data-key="job_start_date" /></label></div>
-        <div><label>End Date <input type="date" data-key="job_end_date" /></label></div>
-      </div>
-      <label><input type="checkbox" data-key="currently_working" /> Currently working here</label>
-      <label>Job Description <input type="text" data-key="job_description" maxlength="300" /></label>
-      <button type="button" class="removeExp">Remove</button>
+    <div class="row">
+      <div class="field"><label><span>Employed on</span> <b>*</b> <select data-key="employment_type" data-options="employment_type" data-required><option value="">Select</option></select></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Designation/Post</span> <b>*</b> <input type="text" data-key="designation" data-type="english" maxlength="50" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Length of Service: from</span> <b>*</b> <input type="date" data-key="job_start_date" data-required /></label></div>
+      <div class="field end-date"><label><span>to</span> <b>*</b> <input type="date" data-key="job_end_date" data-required /></label></div>
+    </div>
+    <label class="check"><input type="checkbox" data-key="currently_working" /> Currently Working</label>
+    <div class="row">
+      <div class="field"><label><span>Organization</span> <b>*</b> <input type="text" data-key="organization" data-type="english" maxlength="100" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Address</span> <b>*</b> <input type="text" data-key="office_address" data-type="english" maxlength="100" data-required /></label></div>
+    </div>
+    <div class="row">
+      <div class="field"><label><span>Job Description (300 letters)</span> <b>*</b> <input type="text" data-key="job_description" data-type="english" maxlength="300" data-required /></label></div>
+    </div>
+    <button type="button" class="removeExp">Remove</button>
     </div>
   </template>
 
+  <script src="match.js"></script>
+  <script src="options.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

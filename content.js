@@ -25,36 +25,6 @@ function findElement(keys, regex, tags) {
   return null;
 }
 
-function normalize(text) {
-  return String(text).toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, " ").trim();
-}
-
-const SPELLINGS = [["comilla", "cumilla"], ["jessore", "jashore"], ["bogra", "bogura"], ["barisal", "barishal"], ["chittagong", "chattogram"]];
-
-function compact(text) {
-  let result = normalize(text).replace(/ /g, "");
-  for (const [old, current] of SPELLINGS) result = result.replace(old, current);
-  return result;
-}
-
-// exact match first; partial only when the option starts with the value and only one option does
-function findOption(select, target) {
-  const want = normalize(target);
-  if (!want) return null;
-  const options = [...select.options].filter((o) => o.value !== "");
-  const exact = options.find((o) => normalize(o.textContent) === want || normalize(o.value) === want);
-  if (exact) return exact;
-  const same = options.filter((o) => compact(o.textContent) === compact(target));
-  if (same.length === 1) return same[0];
-  // "BTEB" should pick "Bangladesh Technical Education Board (BTEB)".
-  const short = options.filter((o) =>
-    [...o.textContent.matchAll(/\(([^)]+)\)/g)].some((m) => compact(m[1]) === compact(target))
-  );
-  if (short.length === 1) return short[0];
-  const partial = options.filter((o) => normalize(o.textContent).startsWith(want + " "));
-  return partial.length === 1 ? partial[0] : null;
-}
-
 function waitFor(check, timeoutMs = 4500) {
   return new Promise((resolve) => {
     const start = Date.now();
@@ -143,12 +113,13 @@ function buildFields() {
     ["dep_status", ["dep_status", "dept_status", "departmental_status"], /departmental.?(status|candidate)/i],
     ["present_careof", ["present_careof"], /present.*care.?of/i],
     ["permanent_careof", ["permanent_careof"], /permanent.*care.?of/i],
-    ["is_dictation_required", ["is_dictation_required", "dictation_writer", "writer", "shruti_lekhok"], /dictation|writer|শ্রুতি/i],
     ["dob", ["dob", "date_of_birth", "birth_date"], /date.?of.?birth|(^|[^a-z])dob([^a-z]|$)/i],
     ["gender", ["gender", "sex"], /gender/i],
     ["religion", ["religion"], /religion/i],
     ["marital_status", ["marital_status", "marital"], /marital/i],
-    ["quota", ["quota"], /quota/i],
+    ["quota", ["quota"], /quota(?!.?details)/i],
+    ["quota_details", ["quota_details"], null],
+    ["is_dictation_required", ["is_dictation_required", "dictation_writer", "writer", "shruti_lekhok"], /dictation|writer|শ্রুতি/i],
     ["mobile", ["mobile", "mobile_no", "phone"], /^(?!.*(confirm|retype)).*mobile/i],
     ["mobile", ["confirm_mobile", "confirm_mobile_no", "retype_mobile"], /(confirm|retype).?mobile/i],
     ["email", ["email", "email_address"], /e-?mail/i]
@@ -168,7 +139,7 @@ function buildFields() {
     add("postcode", ["post_code", "pcode", "zip"], "post.?code");
   }
 
-  for (const level of ["jsc", "ssc", "hsc", "gra", "mas"]) {
+  for (const level of LEVELS) {
     const word = { gra: "gra(d|duation)?", mas: "mas(ters?)?" }[level] || level;
     const add = (part, pattern, wait) => fields.push([
       `${level}_${part}`,
@@ -187,6 +158,9 @@ function buildFields() {
       if (level === "jsc") add("institute", "institute|school");
       else add("group", "group|subject", true);
     }
+    // the text box that opens when "Other" is selected
+    const others = { ssc: ["group", "board"], hsc: ["group", "board"], gra: ["subject", "institute"], mas: ["subject", "institute"] };
+    for (const part of others[level] || []) fields.push([`${level}_${part}_other`, [`${level}_${part}_other`], null]);
     add("result_type", "result.?type", true);
     add("result", "result$|gpa|cgpa", true);
     add("year", "year", true);
@@ -194,24 +168,39 @@ function buildFields() {
   return fields;
 }
 
-// "If applicable" boxes keep a section disabled until they are ticked
 function tick(box) {
   if (box && !box.checked && !box.disabled) box.click();
   return Boolean(box && box.checked);
 }
 
-function enableSection(name, words) {
-  let box = document.querySelector(`[name="if_applicable_${name}"]`);
-  if (!box) {
-    box = [...document.querySelectorAll('input[type="checkbox"]')].find((el) => {
-      // never treat the declaration or another special box as an "If applicable" box,
-      // and ignore large wrappers that only contain those words somewhere
-      if (/declar|agree|info_ok|same|currently/i.test(`${el.id} ${el.name}`)) return false;
-      const row = el.closest("tr, fieldset, label, .row, .form-group");
-      return row && row.textContent.length < 200 && /if applicable/i.test(row.textContent) && words.test(row.textContent);
-    });
-  }
-  tick(box);
+// words used to find the box on forms that name it differently
+const SECTIONS = {
+  jsc: /jsc|class (8|eight)/i, ssc: /ssc/i, hsc: /hsc/i, gra: /graduation/i, mas: /master/i, exp: /experience/i
+};
+
+function findSectionBox(name) {
+  const box = document.querySelector(`input[type="checkbox"][name="if_applicable_${name}"]`);
+  if (box) return box;
+  return [...document.querySelectorAll('input[type="checkbox"]')].find((el) => {
+    // never treat the declaration or another special box as an "If applicable" box,
+    // and ignore large wrappers that only contain those words somewhere
+    if (/declar|agree|info_ok|same|currently|if_applicable/i.test(`${el.id} ${el.name}`)) return false;
+    const row = el.closest("tr, fieldset, label, .row, .form-group");
+    return row && row.textContent.length < 200 && /if applicable/i.test(row.textContent) && SECTIONS[name].test(row.textContent);
+  });
+}
+
+// A section is filled when the form keeps it open or the user has ticked its "If applicable" box.
+function isClosed(name) {
+  const box = findSectionBox(name);
+  return Boolean(box && !box.checked);
+}
+
+function hasSection(data, name) {
+  if (name === "exp") return Boolean(data.experiences?.length);
+  // the exam name alone is not enough for SSC and HSC, old profiles have it by default
+  const parts = /ssc|hsc/.test(name) ? ["roll", "result"] : ["exam", "roll", "subject", "institute", "result"];
+  return parts.some((part) => data[`${name}_${part}`]);
 }
 
 // b_day / b_month / b_year dropdowns used by some forms
@@ -248,7 +237,6 @@ function findJobControl(index, field, fallback) {
 }
 
 async function fillExperiences(experiences, record) {
-  enableSection("exp", /experience/i);
   // only the first block on the form has "Currently working", so that job goes first
   experiences = [...experiences].sort((a, b) => Boolean(b.currently_working) - Boolean(a.currently_working));
   for (let i = 0; i < experiences.length; i++) {
@@ -304,6 +292,42 @@ function tickDeclaration() {
   return tick(box);
 }
 
+const getLevel = (key) => key.match(/^(jsc|ssc|hsc|gra|mas)_/)?.[1];
+
+async function fillFields(data, fields, record) {
+  for (const field of fields) {
+    const [key, keys, regex, wait] = field;
+    if (!data[key]) continue;
+    const level = getLevel(key);
+    const exists = findElement(keys, regex, ["INPUT", "SELECT", "TEXTAREA"]);
+    // a form without a confirm box should not be reported as a miss
+    if (!exists && keys[0] === "confirm_mobile") continue;
+    // Not every post asks for every level, so a form without that section is not a problem.
+    if (!exists && LEVELS.includes(level) && !document.querySelector(`[name="${level}_exam"]`)) continue;
+    if (key === "dob" && !exists && fillSplitDate(data.dob)) {
+      record(true, key);
+      continue;
+    }
+    // Teletalk shows the dictation question only for one quota
+    if (key === "is_dictation_required" && exists && !exists.offsetParent) continue;
+    // a "No" default is not worth reporting when the form lacks the question
+    if (!exists && ["is_dictation_required", "dep_status", "nationality"].includes(key)) continue;
+    record(await fillField(data, field, wait && exists), key);
+  }
+}
+
+// the last profile used on this page, for sections that are ticked later
+let lastData = null;
+
+// The user ticked "If applicable" after filling: fill that section too.
+async function fillTickedSection(box) {
+  if (!lastData || !box.checked) return;
+  const name = Object.keys(SECTIONS).find((key) => findSectionBox(key) === box);
+  if (!name || !hasSection(lastData, name)) return;
+  if (name === "exp") await fillExperiences(lastData.experiences, () => {});
+  else await fillFields(lastData, buildFields().filter(([key]) => getLevel(key) === name), () => {});
+}
+
 async function fillTeletalkForm(data) {
   // Teletalk loads the upazila list and field scripts late. Filling earlier loses values.
   const loaded = await waitFor(() => document.readyState === "complete", 20000);
@@ -318,35 +342,17 @@ async function fillTeletalkForm(data) {
     else if (!missed.includes(key)) missed.push(key);
   };
 
-  const has = (prefix) => ["exam", "roll", "subject", "institute", "result"].some((p) => data[`${prefix}_${p}`] && !(p === "exam" && /^(ssc|hsc)$/.test(prefix)));
-  if (has("jsc")) enableSection("jsc", /jsc|class (8|eight)/i);
-  if (has("ssc")) enableSection("ssc", /ssc/i);
-  if (has("hsc")) enableSection("hsc", /hsc/i);
-  if (has("gra")) enableSection("gra", /graduation/i);
-  const wantsMasters = Boolean(data.mas_exam || data.mas_subject || data.mas_institute);
-  if (wantsMasters) enableSection("mas", /master/i);
-
-  for (const field of buildFields()) {
-    const [key, keys, regex, wait] = field;
-    if (!data[key]) continue;
-    const level = key.slice(0, 3);
-    if (["jsc", "ssc", "hsc", "gra", "mas"].includes(level) && !has(level)) continue;
-    const exists = findElement(keys, regex, ["INPUT", "SELECT", "TEXTAREA"]);
-    // a form without a confirm box should not be reported as a miss
-    if (!exists && keys[0] === "confirm_mobile") continue;
-    // Only some posts ask for Class 8, so a form without it is not a problem.
-    if (!exists && level === "jsc") continue;
-    if (key === "dob" && !exists && fillSplitDate(data.dob)) {
-      filledCount++;
-      continue;
+  // "Same as present" is ticked at the end. A form without that box gets the present address again.
+  const sameBox = document.querySelector('[name="same_as_present"]');
+  if (data.same_as_present && !sameBox) {
+    for (const part of ["careof", "village", "district", "upazila", "post", "postcode"]) {
+      data[`permanent_${part}`] = data[`present_${part}`];
     }
-    // a "No" default is not worth reporting when the form lacks the question
-    if (!exists && ["is_dictation_required", "dep_status", "nationality"].includes(key)) continue;
-    record(await fillField(data, field, wait && exists), key);
   }
 
-  // "No" for birth registration / passport when no number is saved
-  for (const [choiceKey, numberKey, keys] of [["breg", "breg_no", ["breg", "birth_reg", "b_reg"]], ["passport", "passport_no", ["passport", "passport_id"]]]) {
+  // These come before the quota fields: Teletalk clears the quota details when one of them changes.
+  // "No" for NID / birth registration / passport when no number is saved
+  for (const [choiceKey, numberKey, keys] of [["has_nid", "nid", ["nid"]], ["breg", "breg_no", ["breg", "birth_reg", "b_reg"]], ["passport", "passport_no", ["passport", "passport_id"]]]) {
     const choice = findElement(keys, null, ["SELECT"]);
     const option = choice && !data[numberKey] && data[choiceKey] && findOption(choice, data[choiceKey]);
     if (option) {
@@ -364,23 +370,30 @@ async function fillTeletalkForm(data) {
   for (const [key, choiceKey, keys, regex] of numbers) {
     if (data[key]) record(await fillNumber(data[key], choiceKey, keys, regex), key);
   }
+
+  const closed = Object.keys(SECTIONS).filter((name) => hasSection(data, name) && isClosed(name));
+  const open = LEVELS.filter((level) => hasSection(data, level) && !closed.includes(level));
+  await fillFields(data, buildFields().filter(([key]) => !LEVELS.includes(getLevel(key)) || open.includes(getLevel(key))), record);
+
   if (data.photoDataUrl) record(setFile(["photo", "applicant_photo", "pic"], /photo/i, data.photoDataUrl, "photo.jpg"), "photo");
   if (data.sigDataUrl) record(setFile(["signature", "sig", "applicant_signature"], /signature/i, data.sigDataUrl, "signature.jpg"), "signature");
 
-  // no separate permanent address saved means it is the same as present
-  const hasPermanent = Object.keys(data).some((k) => k.startsWith("permanent_") && data[k]);
-  const sameBox = document.querySelector('[name="same_as_present"]');
-  if (!hasPermanent && data.present_district && sameBox) record(tick(sameBox), "same as present");
+  if (data.same_as_present && data.present_district && sameBox) record(tick(sameBox), "same as present");
 
-  if (data.experiences?.length) await fillExperiences(data.experiences, record);
+  if (data.experiences?.length && !closed.includes("exp")) await fillExperiences(data.experiences, record);
   if (data.opt_other_qualifications) fillOtherQualifications(record);
   if (data.opt_declaration) record(tickDeclaration(), "declaration");
 
-  return { ok: filledCount > 0, filledCount, missed };
+  lastData = data;
+  const optional = closed.filter((name) => isClosed(name));
+  return { ok: filledCount > 0, filledCount, missed, optional };
 }
 
 if (!window.teletalkFillerLoaded) {
   window.teletalkFillerLoaded = true;
+  document.addEventListener("change", (e) => {
+    if (e.target.type === "checkbox") fillTickedSection(e.target);
+  });
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg?.type !== "FILL_FORM") return;
     if (!/(^|\.)teletalk\.com\.bd$/.test(location.hostname)) return;

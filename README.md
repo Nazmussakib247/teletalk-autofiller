@@ -28,14 +28,17 @@ This is an unofficial tool. It is not affiliated with Teletalk.
 - Present and permanent address, including the upazila list that loads after the district
 - JSC / Class 8 (for posts that ask for it), SSC, HSC, graduation and master's
 - More than one job experience
-- Photo (300x300) and signature (300x80), resized before they are attached
+- Photo (300x300, 40 to 100 KB) and signature (300x80, 3 to 60 KB), resized before they are attached
+
+The popup has the same fields and dropdown lists as the Teletalk form. English boxes accept only English and turn it into capital letters, Bangla boxes accept only Bangla, and wrong values are marked before anything is filled.
+
+Only the sections that are open on the form are filled. To add graduation, master's or job experience to a form where they are optional, tick "If Applicable" on the form after filling and that section fills from the profile.
 
 After filling, the popup lists every field it could not fill.
 
 ## What it leaves to you
 
 - CAPTCHA and the final submit
-- "Other" text boxes
 - The declaration box and "Other Qualifications" questions, unless you turn them on in the popup
 
 Check every field before you submit.
@@ -48,6 +51,8 @@ Check every field before you submit.
 4. Click Load unpacked and select that folder. Keep the folder, the extension runs from it.
 
 The download page has the same steps in Bangla.
+
+To update, click the green button again, select the same folder, then press Reload in `chrome://extensions`. The saved profile stays.
 
 ## Use
 
@@ -69,7 +74,9 @@ The profile is stored on your computer with `chrome.storage.local`. It is not en
 | File | Purpose |
 | --- | --- |
 | `manifest.json` | Manifest V3 setup, limited to `teletalk.com.bd` |
-| `popup.html`, `popup.js` | Profile form, storage and image resizing |
+| `popup.html`, `popup.js` | Profile form, checks, storage and image resizing |
+| `options.js` | Dropdown lists copied from the Teletalk forms |
+| `match.js` | Matches a saved answer with an option in a dropdown |
 | `content.js` | Finds the fields on the page and fills them |
 | `index.html` | Download page, not part of the extension |
 
@@ -84,10 +91,11 @@ It is plain JavaScript with no dependencies or build step.
 - Canvas API for resizing the photo and signature
 - File System Access API for saving the extension folder from the download page
 - GitHub Pages for hosting the download page
+- LinkedIn icon from Bootstrap Icons (MIT)
 
 ## Testing
 
-In December 2026 the fill code was run on 8 live application forms from LGED, SBC and BRRI with sample data, without submitting. The photo and signature upload page was only tested on a local copy. Forms differ between posts, so some fields may still need to be filled by hand.
+In December 2026 version 4.1 was run on 8 live application forms from LGED, SBC and BRRI with sample data, without submitting. Version 4.8 was tested on saved copies of three LGED and BRRI forms with Teletalk's own form check. The photo and signature upload page was only tested on a local copy. Forms differ between posts, so some fields may still need to be filled by hand.
 
 ## Author
 
